@@ -1,9 +1,8 @@
 from fastapi import FastAPI
-from app1.router import router # router.py faylidan router obyektini olamiz
+from app1.router import router
 
 app = FastAPI(title="Asinxron Blog API")
 
-# Barcha yo'llarni bitta router orqali ulaymiz
 app.include_router(router)
 
 @app.get("/")

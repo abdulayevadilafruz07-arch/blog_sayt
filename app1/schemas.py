@@ -1,11 +1,7 @@
-from pydantic import BaseModel, EmailStr
-from datetime import datetime
+from typing import Optional
 
-# User schemas
-class UserCreate(BaseModel):
-    username: str
-    email: EmailStr
-    password: str
+from pydantic import BaseModel, EmailStr, Field
+from datetime import datetime
 
 class UserOut(BaseModel):
     id: int
@@ -13,11 +9,6 @@ class UserOut(BaseModel):
     email: EmailStr
     class Config: from_attributes = True
 
-# Post schemas
-class PostCreate(BaseModel):
-    title: str
-    content: str
-    author_id: int
 
 class PostOut(BaseModel):
     id: int
@@ -37,8 +28,45 @@ class CommentOut(BaseModel):
     class Config: from_attributes = True
 
 
-# Comment schemas
+
+class UserCreate(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    email: EmailStr
+    password: str = Field(..., min_length=6)
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class PostCreate(BaseModel):
+    title: str = Field(..., min_length=5, max_length=100)
+    content: str = Field(..., min_length=10)
+    author_id: int
+
 class CommentCreate(BaseModel):
-    text: str
+    text: str = Field(..., min_length=1)
     post_id: int
     author_id: int
+
+class CommentBase(BaseModel):
+    text: str = Field(..., min_length=1, max_length=500)
+    post_id: int
+
+class CommentUpdate(BaseModel):
+    text: str = Field(..., min_length=1, max_length=500)
+
+    class Config:
+        from_attributes = True
+
+class PostBase(BaseModel):
+    title: str = Field(..., min_length=5, max_length=100)
+    content: str = Field(..., min_length=10)
+
+
+
+class PostUpdate(BaseModel):
+    title: Optional[str] = Field(None, min_length=5, max_length=100)
+    content: Optional[str] = Field(None, min_length=10)
+
+    class Config:
+        from_attributes = True
